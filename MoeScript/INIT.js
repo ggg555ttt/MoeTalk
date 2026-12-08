@@ -819,7 +819,7 @@ function 处理数据(D,M,C,K,V)
 var Caches = {}
 async function 处理缓存(DB,C,K,V)
 {
-	if(!caches)return null
+	if(typeof caches !== 'object')return null
 	if(C[1] === 'c')
 	{
 		if(C === 'Tc')TempImg.clear()

@@ -372,7 +372,7 @@ function selectClick(按键)
 }
 $(window).keydown(function(event)
 {	
-	if(event.ctrlKey)
+	if(event.ctrlKey && mt_settings['快捷按键'])
 	{
 		if($('#emoji').length === 0)
 		{
@@ -403,8 +403,6 @@ $(window).keydown(function(event)
 			}
 		}
 	}
-	
-	
 });
 //清除冗余文件数据
 $('body').on('click',"input",function()
@@ -876,6 +874,7 @@ $("body").on('click',"#操作设置",function()
 {
 	mt_settings['发送方式'] = mt_settings['发送方式'] || '点击'
 	let 焦点锁定 = localStorage['焦点锁定'] ? 'checked' : ''
+	let 快捷按键 = mt_settings['快捷按键'] ? 'checked' : ''
 	let str = ''
 	let option = ''
 	option = `<option value="MoeTalk" ${mt_settings['使用风格'] != 'MomoToki' ? 'selected' : ''}>MoeTalk（默认）</option>`
@@ -883,6 +882,7 @@ $("body").on('click',"#操作设置",function()
 	str += `文字发送方式：<button class="发送方式"onclick="innerText=innerText=='回车'?'点击':'回车'">${mt_settings['发送方式']}</button>\n`
 	str += `软件使用风格：<select class='使用风格' style='font-size: 1.5rem;'>${option}</select>\n`
 	str += `<input class="焦点锁定" ${焦点锁定} type="checkbox"/>输入框焦点锁定（桌面端专用，刷新页面生效）\n`
+	str += `<input class="快捷按键" ${快捷按键} type="checkbox"/>开启快捷键`
 	str += "\n快捷键说明：\n文本换行：Shift+Enter\n发送文本：Ctrl+Enter\n发送回复：Ctrl+R\n发送旁白：Ctrl+I\n发送羁绊：Ctrl+H\n前一角色：Ctrl+<\n后一角色：Ctrl+>\n主要角色：Ctrl+?\n"
 	let config = {}
 	config.title = '软件操作设置'
@@ -895,6 +895,8 @@ $("body").on('click',"#操作设置",function()
 		mt_settings['发送方式'] = $('.发送方式').text()
 		if($('.焦点锁定').prop('checked'))localStorage['焦点锁定'] = true
 		else delete localStorage['焦点锁定']
+		if($('.快捷按键').prop('checked'))mt_settings['快捷按键'] = true
+		else delete mt_settings['快捷按键']
 		saveStorage('设置选项',mt_settings,'local')
 		refreshMessage(chats)
 	}
