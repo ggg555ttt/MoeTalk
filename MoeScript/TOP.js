@@ -120,11 +120,7 @@ async function 加载数据(first = null,MMT = null)
 	if(GAME != 'NONE')
 	{
 		md5 = JSON.parse(await $ajax(`${href}GameData/${GAME}/Version/${GAME}.json?time=${Date.now()}`));
-		if(!md5)
-		{
-			selectgame('<span style="color:red;">数据缺失！请重新选择游戏</span>')
-			md5 = {}
-		}
+		if(!md5)md5 = {}
 		let char = await $ajax(`${href}GameData/${GAME}/Char.json?md5=${md5['Char'] || Date.now()}`)
 		if(char)
 		{
@@ -153,7 +149,6 @@ async function 加载数据(first = null,MMT = null)
 		club(true)
 		charList(true)//更新角色
 	}
-	if(!mt_settings['选择游戏'])selectgame()
 }
 
 $(async function()
