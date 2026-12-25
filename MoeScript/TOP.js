@@ -64,6 +64,45 @@ async function 自定义CSS()
 	style.id = 'CusCss'
 	document.head.appendChild(style);
 }
+async function 读取角色()
+{
+	CustomFaceAuthor = {}
+	Birthday = {}
+	if(GAME != 'NONE')
+	{
+		let path = `${href}GameData/${GAME}`
+		let md5 = JSON.parse(await $ajax(`${path}/Version/${GAME}.json?time=${Date.now()}`)) || {};
+		if(!md5.Char && 本地)await 更新数据()
+		let char = await $ajax(`${path}/Char.json?md5=${md5['Char'] || Date.now()}`)
+		if(char)
+		{
+			if(!localStorage[GAME+'/Char'] || (localStorage[GAME+'/MD5'] !== md5.Char))
+			{
+				角色信息 = JSON.parse(char)
+				加载角色()
+				club(true)
+				charList(true)//更新角色
+				localStorage[GAME+'/Char'] = pako.deflate(char,{to:'string',level:9})
+				localStorage[GAME+'/MD5'] = md5.Char
+			}
+		}
+		if(GAME == 'BLDA')
+		{
+			[id_map, CustomFaceAuthor, Birthday] = await Promise.all(
+			[
+				$ajax(`${path}/IdMap.json?md5=${md5['IdMap']}`).then(json => JSON.parse(json || '[{},{}]')),
+				$ajax(`${path}/CustomFaceAuthor.json?md5=${md5['CustomFaceAuthor']}`).then(json => JSON.parse(json || '{}')),
+				$ajax(`${path}/Birthday.json?md5=${md5['Birthday']}`).then(json => JSON.parse(json || '{}'))
+			]);
+		}
+	}
+	else
+	{
+		加载角色()
+		club(true)
+		charList(true)//更新角色
+	}
+}
 async function 加载数据(first = null,MMT = null)
 {
 	加载字体()
@@ -106,10 +145,7 @@ async function 加载数据(first = null,MMT = null)
 	refreshMessage(chats)//$('#mt_watermark').click()//显示消息
 	
 	INIT_loading(false)
-//初始化
-	CustomFaceAuthor = {}
-	Birthday = {}
-	let md5
+//初始化	
 	let head = await moetalkStorage.getItem('mt-head') || null
 	if(head)
 	{
@@ -117,38 +153,7 @@ async function 加载数据(first = null,MMT = null)
 		数据操作('Sr','mt-head')
 	}
 //加载文件
-	if(GAME != 'NONE')
-	{
-		md5 = JSON.parse(await $ajax(`${href}GameData/${GAME}/Version/${GAME}.json?time=${Date.now()}`));
-		if(!md5)md5 = {}
-		let char = await $ajax(`${href}GameData/${GAME}/Char.json?md5=${md5['Char'] || Date.now()}`)
-		if(char)
-		{
-			if(!localStorage[GAME+'/Char'])
-			{
-				角色信息 = JSON.parse(char)
-				加载角色()
-				club(true)
-				charList(true)//更新角色
-			}
-			localStorage[GAME+'/Char'] = pako.deflate(char,{to:'string',level:9})
-		}
-		if(GAME == 'BLDA')
-		{
-			[id_map, CustomFaceAuthor, Birthday] = await Promise.all(
-			[
-				$ajax(`${href}GameData/${GAME}/IdMap.json?md5=${md5['IdMap']}`).then(json => JSON.parse(json || '[{},{}]')),
-				$ajax(`${href}GameData/${GAME}/CustomFaceAuthor.json?md5=${md5['CustomFaceAuthor']}`).then(json => JSON.parse(json || '{}')),
-				$ajax(`${href}GameData/${GAME}/Birthday.json?md5=${md5['Birthday']}`).then(json => JSON.parse(json || '{}'))
-			]);
-		}
-	}
-	else
-	{
-		加载角色()
-		club(true)
-		charList(true)//更新角色
-	}
+	读取角色()
 }
 
 $(async function()

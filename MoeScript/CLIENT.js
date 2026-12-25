@@ -525,13 +525,13 @@ async function 更新应用(time = Date.now())
 			files.push(await 保存文件(`${Update}/MoeData/Version/MoeTalk.json`,JSON.stringify(网络列表)))
 			await 复制目录(Update,'',files)
 		}
-		$('.更新应用').html('MoeTalk更新完毕！刷新页面即可查看更新')
+		$('.更新应用').html('MoeTalk更新完毕！请刷新页面！')
 		本地应用版本[0] = 网络应用版本[0]
 	}
 	else $('.更新应用').html('<span style="color:red;">暂未发现更新</span>')
 	
 }
-async function 更新数据(time = Date.now())
+async function 更新数据(time)
 {
 	if(!本地 || GAME == 'NONE')return
 	await waitPlus()
@@ -575,8 +575,8 @@ async function 更新数据(time = Date.now())
 			files.push(await 保存文件(`${Update}/Version/${GAME}.json`,JSON.stringify(网络列表)))
 			await 复制目录(Update,'GameData/'+GAME,files)
 		}
-		$('.更新数据').html('数据更新完毕！文件请通过选择游戏或刷新页面来下载')
-		delete localStorage[GAME+'/Char']
+		$('.更新数据').html('数据更新完毕！')
+		if(time)读取角色()
 	}
 	else $('.更新数据').html('<span style="color:red;">暂未发现更新</span>')
 }
