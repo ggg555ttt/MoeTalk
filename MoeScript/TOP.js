@@ -72,7 +72,7 @@ async function 读取角色()
 	{
 		let path = `${href}GameData/${GAME}`
 		let md5 = JSON.parse(await $ajax(`${path}/Version/${GAME}.json?time=${Date.now()}`)) || {};
-		if(!md5.Char && 本地)await 更新数据()
+		if(!md5.Char)await 更新数据()
 		let char = await $ajax(`${path}/Char.json?md5=${md5['Char'] || Date.now()}`)
 		if(char)
 		{
@@ -166,8 +166,7 @@ $(async function()
 			await 检测版本();
 			[羁绊背景,回复背景,错误图片] = await Promise.all([urlToBase64(羁绊背景),urlToBase64(回复背景),urlToBase64(错误图片)]);
 		}
-		if(!mt_settings.自动更新)update('<span style="color:red;">请选择更新方式！</span>\n')
-		else
+		if(mt_settings.自动更新)
 		{
 			if(mt_settings.自动更新.应用)更新应用()
 			if(mt_settings.自动更新.数据)更新数据()
@@ -292,7 +291,7 @@ function readme(first = 0)
 	const i = `<i class="bold"style="background-color:${bgclr};color:white;">`
 	const 反馈网址 = 'https://wj.qq.com/s2/14292312/3ade/'
 	const 项目管理 = `<button style="line-height:112%;"onclick="$('#MoeProject').click()">项目管理</button>`
-	const 设置选项 = `<button style="line-height:112%;"onclick="$('#设置选项').click()">设置选项</button>`
+	const 设置页面 = `<button style="line-height:112%;"onclick="$('#设置选项').click()">设置页面</button>`
 
 	if(window.innerWidth <= 768)text += `工具栏请点击${i} 三 </i>\n`
 	if(MikuTalk || mt_settings['顶部标题'] === 'MikuTalk')
@@ -316,12 +315,13 @@ function readme(first = 0)
 	if(first)text += `注意事项请点击${i}${title}</i>\n`
 	else
 	{
-		text += `※MoeTalk有自动备份机制，${项目管理}可恢复 ${设置选项}可修改\n`
+		text += `※MoeTalk有自动备份机制，${项目管理}可恢复 ${设置页面}可修改\n`
+		
 		config.confirm = '刷新页面'
 		config.yes = function(){location.reload(true)}
 	}
 	if(!本地)text += '<i class="bold red">浏览器有数据丢失风险，建议<button style="line-height:112%;"onclick="update()">安装客户端</button>\n</i>'
-
+	text += `设置页面可切换游戏\n`
 	config.title = `MoeTalk说明`
 	config.style = 'text-align:center;'
 	if(!sessionStorage['通知文档'] || !first)alert(text,config)
@@ -415,10 +415,10 @@ $(".frVjsk").wait(function()
 	let div = `<div style='display:flex;flex-direction:column;align-items:center;'align='center'>`
 	let button = `${div}<button class='mvcff kNOatn'`
 	$(".frVjsk").append(`${button}id='支持作者'><b class='red bold'>$</b></button><p class='white'>支持作者</p></button></div>`);
+	$(".frVjsk").append(`${button}id='访问网址'><b class='red bold'>網</b></button><p class='white'>访问网址</p></button></div>`);
 	$(".frVjsk").append(`${button}onclick='update()'><b class='blue bold'>應</b></button><p class='white'>${本地?'更新':'安装'}应用</p></button></div>`);
-	$(".frVjsk").append(`${button}onclick='selectgame()'><b class='blue bold'>遊</b></button><p class='white'>选择游戏</p></button></div>`);
 	$(".frVjsk").append(`${button}id='MoeProject'><b class='blue bold'>項</b></button><p class='white'>项目管理</p></button></div>`);
-	$(".frVjsk").append(`${button}id='设置选项'><b class='green bold'>設</b></button><p class='white'>设置选项</p></button></div>`);
+	$(".frVjsk").append(`${button}id='设置选项'><b class='green bold'>設</b></button><p class='white'>设置页面</p></button></div>`);
 	if(OldTalk)
 	{
 		let click = `onclick="delete localStorage['OldTalk'],location.reload(true)"`
@@ -430,6 +430,21 @@ $(".frVjsk").wait(function()
 		$(".frVjsk").append(`<span ${click}>${button}><b class='black bold'>舊</b></button><p class='white'>访问旧版</p></button></div></span>`);
 	}
 },".frVjsk")
+$("body").on('click',"#访问网址",function()
+{
+	let str = `反馈网址：https://wj.qq.com/s2/14292312/3ade/\nMoeTalk访问网址：
+目前推荐：
+	https://moetalk.xiyihan.cn/
+	https://moetalk.netlify.app/
+	https://ggg555ttt.github.io/MoeTalk/
+	https://moetalk.vercel.app/?（国内无法访问）
+备用网站：（版本落后）
+	https://moetalk.pages.dev/
+	https://moetalk-ggg555ttt-57a86c1abdf06b5ebe191f38161beddd1d0768c27e1a2.gitlab.io/`
+	let config = {}
+	config.title = '访问网址'
+	alert(str,config)
+});
 $("body").on('click',"#支持作者",function()
 {
 	let str = '',config = {}
@@ -444,7 +459,7 @@ $("body").on('click',"#支持作者",function()
 $("body").on('click',"#设置选项",function()
 {
 	let str = '',config = {}
-	config.title = '设置选项'
+	config.title = '设置页面'
 	str += '反馈网址：<a href="https://wj.qq.com/s2/14292312/3ade/">https://wj.qq.com/s2/14292312/3ade/</a>\n\n'
 	
 	str += "<button id='mt-style'>MMT风格自定义</button> "
@@ -456,6 +471,7 @@ $("body").on('click',"#设置选项",function()
 	str += "<button id='自定义CSS'>自定义CSS（测试）</button> "
 
 	str += "<br><br><button onclick='语言选项()'>语言选项</button> "
+	str += "<button onclick='selectgame()'>切换游戏</button> "
 	str += "<button id='备份设置'>备份/恢复设置</button> "
 	str += "<button id='清除缓存'>清除缓存</button> "
 	str += "<button id='实验选项'>开发者选项</button> "
@@ -960,6 +976,7 @@ $("body").on('click',"#截图设置",function()
 				str += `<p style='margin:0rem 1rem 1rem;'id='${key}'data-type='${localStorage[key]}'>${path}${btn}</p>`
 			}
 		})
+		str += `<p class="blue">下载失败请恢复默认</p>`
 	}
 	str += `<input class='打包下载' type='checkbox' ${mt_settings['打包下载'] ? 'checked' : ''}>图片打包下载（多张图片整合为ZIP）\n`
 	str += `图片宽度：（默认500，上限需测试）\n<input class='宽度限制' type="number" value="${mt_settings['宽度限制']}">\n`
@@ -1188,7 +1205,7 @@ $("body").on('click',".MoeProject",async function()
 		if(key === '自动备份')
 		{
 			str += `<p class="red">每${自动备份}分钟自动备份一次当前项目，可用于数据恢复</p>`
-			str += `<p class="blue">执行备份时会有几秒卡顿，设置选项可修改</p>`
+			str += `<p class="blue">执行备份时会有几秒卡顿，设置页面可修改</p>`
 		}
 		str += '确定要读取此项目吗?\n当前内容将暂存入<b class="red">操作备份</b>'
 		config.yes = async function()
@@ -1572,7 +1589,7 @@ function selectgame(str = '请选择游戏')
 	
 	let config = {}
 	config.id = Math.random().toString().replace('0.','')
-	config.title = '选择游戏'
+	config.title = '切换游戏'
 	config.confirm = '提交设置'
 	config.yes = async function()
 	{
